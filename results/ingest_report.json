@@ -1,0 +1,353 @@
+{
+  "generated_at": "2026-12-21T19:32:17.784114+00:00",
+  "status": "SUCCESS",
+  "collection": "sec_10k_chunks",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "sparse_model": "Qdrant/bm25",
+  "chunk_size": 1500,
+  "chunk_overlap": 200,
+  "min_section_chars": 500,
+  "filings_total": 24,
+  "filings_failed": 0,
+  "total_chunks_upserted": 6914,
+  "qdrant_points_count": 6914,
+  "embed_and_upsert_seconds": 385.2,
+  "filings": [
+    {
+      "ticker": "JPM",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-31",
+      "source_file": "data/raw/10k/JPM/JPM_2025_0001628280-26-008131.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 39142,
+        "Item 1A": 112517,
+        "Item 7": 352282,
+        "Item 7A": 226541
+      }
+    },
+    {
+      "ticker": "BAC",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-31",
+      "source_file": "data/raw/10k/BAC/BAC_2025_0000070858-26-000157.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 37954,
+        "Item 1A": 614381,
+        "Item 7": 256505,
+        "Item 7A": 243575
+      }
+    },
+    {
+      "ticker": "GS",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-31",
+      "source_file": "data/raw/10k/GS/GS_2025_0000886982-26-000091.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 151957,
+        "Item 1A": 141830,
+        "Item 7": 290432,
+        "Item 7A": 157215
+      }
+    },
+    {
+      "ticker": "AAPL",
+      "fiscal_year": 2026,
+      "report_date": "2026-09-26",
+      "source_file": "data/raw/10k/AAPL/AAPL_2026_0000320193-26-000026.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 20806,
+        "Item 1A": 86554,
+        "Item 7": 16405,
+        "Item 7A": 3019
+      }
+    },
+    {
+      "ticker": "AAPL",
+      "fiscal_year": 2025,
+      "report_date": "2025-09-27",
+      "source_file": "data/raw/10k/AAPL/AAPL_2025_0000320193-25-000079.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 16057,
+        "Item 1A": 68044,
+        "Item 7": 17101,
+        "Item 7A": 3020
+      }
+    },
+    {
+      "ticker": "AAPL",
+      "fiscal_year": 2024,
+      "report_date": "2024-09-28",
+      "source_file": "data/raw/10k/AAPL/AAPL_2024_0000320193-24-000123.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 15763,
+        "Item 1A": 68758,
+        "Item 7": 14419,
+        "Item 7A": 3020
+      }
+    },
+    {
+      "ticker": "MSFT",
+      "fiscal_year": 2026,
+      "report_date": "2026-06-30",
+      "source_file": "data/raw/10k/MSFT/MSFT_2026_0001193125-26-323660.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 42961,
+        "Item 1A": 81196,
+        "Item 7": 48823,
+        "Item 7A": 1939
+      }
+    },
+    {
+      "ticker": "MSFT",
+      "fiscal_year": 2025,
+      "report_date": "2025-06-30",
+      "source_file": "data/raw/10k/MSFT/MSFT_2025_0000950170-25-100235.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 50436,
+        "Item 1A": 68963,
+        "Item 7": 46415,
+        "Item 7A": 1940
+      }
+    },
+    {
+      "ticker": "MSFT",
+      "fiscal_year": 2024,
+      "report_date": "2024-06-30",
+      "source_file": "data/raw/10k/MSFT/MSFT_2024_0000950170-24-087843.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 71285,
+        "Item 1A": 73725,
+        "Item 7": 50224,
+        "Item 7A": 1939
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-31",
+      "source_file": "data/raw/10k/AMZN/AMZN_2025_0001018724-26-000004.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 13539,
+        "Item 1A": 60751,
+        "Item 7": 45641,
+        "Item 7A": 5288
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "fiscal_year": 2024,
+      "report_date": "2024-12-31",
+      "source_file": "data/raw/10k/AMZN/AMZN_2024_0001018724-25-000004.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 13230,
+        "Item 1A": 59461,
+        "Item 7": 47838,
+        "Item 7A": 5230
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "fiscal_year": 2023,
+      "report_date": "2023-12-31",
+      "source_file": "data/raw/10k/AMZN/AMZN_2023_0001018724-24-000008.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 13239,
+        "Item 1A": 59039,
+        "Item 7": 47253,
+        "Item 7A": 5088
+      }
+    },
+    {
+      "ticker": "WMT",
+      "fiscal_year": 2026,
+      "report_date": "2026-01-31",
+      "source_file": "data/raw/10k/WMT/WMT_2026_0000104169-26-000055.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 23490,
+        "Item 1A": 103466,
+        "Item 7": 49610,
+        "Item 7A": 5079
+      }
+    },
+    {
+      "ticker": "WMT",
+      "fiscal_year": 2025,
+      "report_date": "2025-01-31",
+      "source_file": "data/raw/10k/WMT/WMT_2025_0000104169-25-000021.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 30028,
+        "Item 1A": 108917,
+        "Item 7": 50677,
+        "Item 7A": 5408
+      }
+    },
+    {
+      "ticker": "WMT",
+      "fiscal_year": 2024,
+      "report_date": "2024-01-31",
+      "source_file": "data/raw/10k/WMT/WMT_2024_0000104169-24-000056.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 80733,
+        "Item 1A": 98972,
+        "Item 7": 54266,
+        "Item 7A": 5295
+      }
+    },
+    {
+      "ticker": "PFE",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-31",
+      "source_file": "data/raw/10k/PFE/PFE_2025_0000078003-26-000026.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 79907,
+        "Item 1A": 358452,
+        "Item 7": 223347,
+        "Item 7A": 3985
+      }
+    },
+    {
+      "ticker": "PFE",
+      "fiscal_year": 2024,
+      "report_date": "2024-12-31",
+      "source_file": "data/raw/10k/PFE/PFE_2024_0000078003-25-000054.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 72709,
+        "Item 1A": 379119,
+        "Item 7": 208640,
+        "Item 7A": 3592
+      }
+    },
+    {
+      "ticker": "PFE",
+      "fiscal_year": 2023,
+      "report_date": "2023-12-31",
+      "source_file": "data/raw/10k/PFE/PFE_2023_0000078003-24-000039.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 79617,
+        "Item 1A": 386323,
+        "Item 7": 215680,
+        "Item 7A": 4202
+      }
+    },
+    {
+      "ticker": "JNJ",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-28",
+      "source_file": "data/raw/10k/JNJ/JNJ_2025_0000200406-26-000016.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 34467,
+        "Item 1A": 43342,
+        "Item 7": 61601,
+        "Item 7A": 503
+      }
+    },
+    {
+      "ticker": "JNJ",
+      "fiscal_year": 2024,
+      "report_date": "2024-12-29",
+      "source_file": "data/raw/10k/JNJ/JNJ_2024_0000200406-25-000038.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 32018,
+        "Item 1A": 41262,
+        "Item 7": 62975,
+        "Item 7A": 142026
+      }
+    },
+    {
+      "ticker": "JNJ",
+      "fiscal_year": 2023,
+      "report_date": "2023-12-31",
+      "source_file": "data/raw/10k/JNJ/JNJ_2023_0000200406-24-000013.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 32819,
+        "Item 1A": 42220,
+        "Item 7": 60733,
+        "Item 7A": 4526
+      }
+    },
+    {
+      "ticker": "UNH",
+      "fiscal_year": 2025,
+      "report_date": "2025-12-31",
+      "source_file": "data/raw/10k/UNH/UNH_2025_0000731766-26-000062.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 46871,
+        "Item 1A": 171451,
+        "Item 7": 45042,
+        "Item 7A": 2387
+      }
+    },
+    {
+      "ticker": "UNH",
+      "fiscal_year": 2024,
+      "report_date": "2024-12-31",
+      "source_file": "data/raw/10k/UNH/UNH_2024_0000731766-25-000063.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 46953,
+        "Item 1A": 159960,
+        "Item 7": 40869,
+        "Item 7A": 2354
+      }
+    },
+    {
+      "ticker": "UNH",
+      "fiscal_year": 2023,
+      "report_date": "2023-12-31",
+      "source_file": "data/raw/10k/UNH/UNH_2023_0000731766-24-000081.htm",
+      "passed": true,
+      "missing_or_short": [],
+      "char_counts": {
+        "Item 1": 48086,
+        "Item 1A": 154895,
+        "Item 7": 34686,
+        "Item 7A": 3666
+      }
+    }
+  ]
+}

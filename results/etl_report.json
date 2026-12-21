@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-21T19:25:01.134996+00:00",
+  "tables": {
+    "companies": {
+      "raw_count": 10,
+      "clean_count": 10,
+      "dropped_total": 0,
+      "dropped_reasons": {}
+    },
+    "financials": {
+      "raw_count": 30,
+      "clean_count": 30,
+      "dropped_total": 0,
+      "dropped_reasons": {}
+    },
+    "stock_prices": {
+      "raw_count": 7520,
+      "clean_count": 7520,
+      "dropped_total": 0,
+      "dropped_reasons": {}
+    }
+  },
+  "quality_checks": {
+    "no_non_positive_prices_or_negative_volume": true,
+    "all_financials_tickers_in_companies": true,
+    "all_stock_price_tickers_in_companies": true,
+    "non_empty_companies": true,
+    "non_empty_financials": true,
+    "non_empty_stock_prices": true
+  },
+  "postgres_row_counts": {
+    "companies": 10,
+    "financials": 30,
+    "stock_prices": 7520
+  }
+}

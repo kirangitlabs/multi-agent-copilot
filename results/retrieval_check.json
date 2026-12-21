@@ -1,0 +1,447 @@
+{
+  "generated_at": "2026-12-21T19:21:47.716280+00:00",
+  "total_queries": 8,
+  "section_hits_at_5": 5,
+  "queries": [
+    {
+      "query": "JPMorgan credit risk factors",
+      "filter_ticker": "JPM",
+      "expected_ticker": "JPM",
+      "expected_section": "Item 1A",
+      "ticker_match": true,
+      "section_hit_at_5": true,
+      "results": [
+        {
+          "chunk_id": "0bba69e1-72d4-5b62-a87f-18f9d338eebf",
+          "score": 0.5476,
+          "ticker": "JPM",
+          "fiscal_year": 2025,
+          "section": "Item 7A",
+          "source_file": "data/raw/10k/JPM/JPM_2025_0001628280-26-008131.htm",
+          "snippet": "Critical factors in maintaining high credit ratings include a stable and diverse earnings stream, strong capital and liquidity ratios, strong credit quality and risk management controls, and diverse funding sources. Rati"
+        },
+        {
+          "chunk_id": "4e6570de-087b-5874-8d30-06e7bf21e5a5",
+          "score": 0.5,
+          "ticker": "JPM",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/JPM/JPM_2025_0001628280-26-008131.htm",
+          "snippet": "Summary\nThe principal risk factors include:\n\u2022\nLegal and Regulatory\nrisks, including the impact of extensive supervision and regulation, as well as changes to or in the application, interpretation or enforcement of applic"
+        },
+        {
+          "chunk_id": "e177be06-1990-545b-9052-055c01531420",
+          "score": 0.3333,
+          "ticker": "JPM",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/JPM/JPM_2025_0001628280-26-008131.htm",
+          "snippet": "Item 1A. Risk Factors.\nThe following discussion sets forth the material risk factors that could affect JPMorganChase\u2019s financial condition and operations. Readers should not consider any descriptions of these factors to "
+        },
+        {
+          "chunk_id": "40359d97-f998-58a8-b13c-60f7a7e564b8",
+          "score": 0.3333,
+          "ticker": "JPM",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/JPM/JPM_2025_0001628280-26-008131.htm",
+          "snippet": "Critical factors in maintaining high credit ratings include a stable and diverse earnings stream, strong capital and liquidity ratios, strong credit quality and risk management controls, and diverse funding sources. Rati"
+        },
+        {
+          "chunk_id": "54dbfcd5-03da-585e-9fd3-e9e50ad4c556",
+          "score": 0.3056,
+          "ticker": "JPM",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/JPM/JPM_2025_0001628280-26-008131.htm",
+          "snippet": "A downgrade in JPMorganChase\u2019s credit ratings could curtail its business activities and its profitability, including by:\n\u2022\nreducing its access to capital markets\n\u2022\nmaterially increasing its cost of issuing and servicing "
+        }
+      ]
+    },
+    {
+      "query": "Apple supply chain manufacturing concentration risks",
+      "filter_ticker": "AAPL",
+      "expected_ticker": "AAPL",
+      "expected_section": "Item 1A",
+      "ticker_match": true,
+      "section_hit_at_5": true,
+      "results": [
+        {
+          "chunk_id": "55a1099f-e2c4-5280-a294-a20cb989107a",
+          "score": 0.6667,
+          "ticker": "AAPL",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AAPL/AAPL_2025_0000320193-25-000079.htm",
+          "snippet": "The Company\u2019s operations are also subject to the risks of industrial accidents at its suppliers and contract manufacturers. While the Company\u2019s suppliers are required to maintain safe working environments and operations,"
+        },
+        {
+          "chunk_id": "e4a8adcb-5d9c-56ae-8fce-d74db76974ac",
+          "score": 0.5833,
+          "ticker": "AAPL",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AAPL/AAPL_2025_0000320193-25-000079.htm",
+          "snippet": "Additionally, the Company\u2019s new products often utilize custom components available from only one source. When a component or product uses new technologies, initial capacity constraints may exist until the suppliers\u2019 yiel"
+        },
+        {
+          "chunk_id": "0311139f-3dc2-5d17-918b-f3b5e6bc59e3",
+          "score": 0.5,
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AAPL/AAPL_2024_0000320193-24-000123.htm",
+          "snippet": "Many of the Company\u2019s operations and facilities, as well as critical business operations of the Company\u2019s suppliers and contract manufacturers, are in locations that are prone to earthquakes and other natural disasters. "
+        },
+        {
+          "chunk_id": "6193677b-1554-50d0-9d8b-acd31b35a890",
+          "score": 0.4762,
+          "ticker": "AAPL",
+          "fiscal_year": 2024,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AAPL/AAPL_2024_0000320193-24-000123.htm",
+          "snippet": "Therefore, the Company remains subject to significant risks of supply shortages and price increases that can materially adversely affect its business, results of operations and financial condition.\nThe Company\u2019s new prod"
+        },
+        {
+          "chunk_id": "79aa15ea-3a99-52bd-96f7-00f4ce196c7c",
+          "score": 0.2667,
+          "ticker": "AAPL",
+          "fiscal_year": 2026,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AAPL/AAPL_2026_0000320193-26-000026.htm",
+          "snippet": "Apple Inc. | 2026 Form 10-K | 6\nMany of the Company\u2019s operations, retail stores, data centers and other facilities, as well as critical business operations of the Company\u2019s suppliers and contract manufacturers, are in lo"
+        }
+      ]
+    },
+    {
+      "query": "Microsoft Azure cloud revenue growth operating income",
+      "filter_ticker": "MSFT",
+      "expected_ticker": "MSFT",
+      "expected_section": "Item 7",
+      "ticker_match": true,
+      "section_hit_at_5": true,
+      "results": [
+        {
+          "chunk_id": "136b72f9-7a80-5a2e-936d-e38581fae11d",
+          "score": 0.8333,
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/MSFT/MSFT_2024_0000950170-24-087843.htm",
+          "snippet": "\u2022\nOperating expenses increased $159 million or 1%.\nIntelligent Cloud\nRevenue increased $17.5 billion or 20%.\n\u2022\nServer products and cloud services revenue increased $17.8 billion or 22% driven by Azure and other cloud ser"
+        },
+        {
+          "chunk_id": "2902d98d-217a-5fb8-931f-05856469dd27",
+          "score": 0.8333,
+          "ticker": "MSFT",
+          "fiscal_year": 2026,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/MSFT/MSFT_2026_0001193125-26-323660.htm",
+          "snippet": "Operating income increased $14.1 billion or 20%.\n\u2022\nCost of revenue increased $2.6 billion or 12% driven by investments in AI infrastructure to support Microsoft 365 Copilot seat and usage growth.\n\u2022\nGross margin increased"
+        },
+        {
+          "chunk_id": "37067321-6ea8-554e-b529-bb0a71209dab",
+          "score": 0.45,
+          "ticker": "MSFT",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/MSFT/MSFT_2025_0000950170-25-100235.htm",
+          "snippet": "\u2022\nGross margin percentage decreased slightly driven by Intelligent Cloud, offset in part by More Personal Computing.\n\u2022\nMicrosoft Cloud gross margin percentage decreased to 69% driven by the impact of scaling our AI infra"
+        },
+        {
+          "chunk_id": "adf8c250-292a-5153-b352-1dbcc70bedc4",
+          "score": 0.4167,
+          "ticker": "MSFT",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/MSFT/MSFT_2025_0000950170-25-100235.htm",
+          "snippet": "We generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and businesses; licensing and supporting an array of software products; delivering relevant online advertising "
+        },
+        {
+          "chunk_id": "3dde749a-d965-5e71-ac60-6943cab42b4a",
+          "score": 0.3111,
+          "ticker": "MSFT",
+          "fiscal_year": 2024,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/MSFT/MSFT_2024_0000950170-24-087843.htm",
+          "snippet": "Gross margin increased $25.0 billion or 17% driven by growth across each of our segments.\n\u2022\nGross margin percentage increased slightly. Excluding the impact of the change in accounting estimate for the useful lives of ou"
+        }
+      ]
+    },
+    {
+      "query": "Amazon Web Services AWS competition and cloud infrastructure",
+      "filter_ticker": "AMZN",
+      "expected_ticker": "AMZN",
+      "expected_section": "Item 1",
+      "ticker_match": true,
+      "section_hit_at_5": false,
+      "results": [
+        {
+          "chunk_id": "bc7e7511-4b0c-5db9-8ac8-4e1ac7aad563",
+          "score": 0.5,
+          "ticker": "AMZN",
+          "fiscal_year": 2023,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AMZN/AMZN_2023_0001018724-24-000008.htm",
+          "snippet": "existing laws governing issues such as property ownership, libel, privacy, data use, data protection, data security, data localization, network security, and consumer protection apply to aspects of our operations such as"
+        },
+        {
+          "chunk_id": "1c0c979d-b5cc-5988-860b-ac58bca4199e",
+          "score": 0.5,
+          "ticker": "AMZN",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/AMZN/AMZN_2025_0001018724-26-000004.htm",
+          "snippet": "We believe that advances in technology, specifically the speed and reduced cost of processing power, data storage and analytics, improved wireless connectivity, and the practical applications of artificial intelligence a"
+        },
+        {
+          "chunk_id": "579b7a89-520e-5493-990f-26643d0d599f",
+          "score": 0.3833,
+          "ticker": "AMZN",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AMZN/AMZN_2025_0001018724-26-000004.htm",
+          "snippet": ". It is not clear how existing laws governing issues such as property ownership, libel, privacy, data use, data protection, data security, data localization, network security, and consumer protection apply to aspects of "
+        },
+        {
+          "chunk_id": "38cb73b0-cec4-57bb-9e9f-5942833db05f",
+          "score": 0.3333,
+          "ticker": "AMZN",
+          "fiscal_year": 2023,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/AMZN/AMZN_2023_0001018724-24-000008.htm",
+          "snippet": "We believe that advances in technology, specifically the speed and reduced cost of processing power, data storage and analytics, improved wireless connectivity, and the practical applications of artificial intelligence a"
+        },
+        {
+          "chunk_id": "482121da-f47b-5ce8-a6a0-2d2e9ff8b5af",
+          "score": 0.25,
+          "ticker": "AMZN",
+          "fiscal_year": 2024,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/AMZN/AMZN_2024_0001018724-25-000004.htm",
+          "snippet": ". For example, we face a number of open investigations based on claims that aspects of our operations infringe competition or consumer protection rules, including aspects of Amazon\u2019s operation of its stores, including it"
+        }
+      ]
+    },
+    {
+      "query": "Bank of America interest rate risk sensitivity net interest income",
+      "filter_ticker": "BAC",
+      "expected_ticker": "BAC",
+      "expected_section": "Item 7A",
+      "ticker_match": true,
+      "section_hit_at_5": false,
+      "results": [
+        {
+          "chunk_id": "fcd9caf1-9fbd-5c1a-81e8-85718d00b2ca",
+          "score": 0.7,
+          "ticker": "BAC",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/BAC/BAC_2025_0000070858-26-000157.htm",
+          "snippet": "We then measure and evaluate the impact that alternative interest rate scenarios have on the baseline forecast in order to assess interest rate sensitivity under varied conditions. The net interest income forecast is fre"
+        },
+        {
+          "chunk_id": "f0435520-6c8f-53de-9f94-5f25a4fcbdc1",
+          "score": 0.6,
+          "ticker": "BAC",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/BAC/BAC_2025_0000070858-26-000157.htm",
+          "snippet": "Net income was $30.5 billion, or $3.81 per diluted share, in 2025 compared to $27.0 billion, or $3.19 per diluted share, in 2024. The increase in net income was due to higher net interest income and noninterest income, a"
+        },
+        {
+          "chunk_id": "647cf51a-82ae-5f8c-9f2d-d244979193ef",
+          "score": 0.5833,
+          "ticker": "BAC",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/BAC/BAC_2025_0000070858-26-000157.htm",
+          "snippet": "We then measure and evaluate the impact that alternative interest rate scenarios have on the baseline forecast in order to assess interest rate sensitivity under varied conditions. The net interest income forecast is fre"
+        },
+        {
+          "chunk_id": "a9f5425a-5564-5338-9f72-b148a3ee0631",
+          "score": 0.4242,
+          "ticker": "BAC",
+          "fiscal_year": 2025,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/BAC/BAC_2025_0000070858-26-000157.htm",
+          "snippet": "Net income was $30.5 billion, or $3.81 per diluted share, in 2025 compared to $27.0 billion, or $3.19 per diluted share, in 2024. The increase in net income was due to higher net interest income and noninterest income, a"
+        },
+        {
+          "chunk_id": "9eaa0f8d-b295-5076-9f38-2c35185bb3df",
+          "score": 0.25,
+          "ticker": "BAC",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/BAC/BAC_2025_0000070858-26-000157.htm",
+          "snippet": "Stress testing for the trading portfolio is integrated with enterprise-wide stress testing and incorporated into the limits framework. The macroeconomic scenarios used for enterprise-wide stress testing purposes differ f"
+        }
+      ]
+    },
+    {
+      "query": "Goldman Sachs investment banking global banking markets business",
+      "filter_ticker": "GS",
+      "expected_ticker": "GS",
+      "expected_section": "Item 1",
+      "ticker_match": true,
+      "section_hit_at_5": true,
+      "results": [
+        {
+          "chunk_id": "baac1208-b89f-5e54-9877-92a2173745e0",
+          "score": 0.8333,
+          "ticker": "GS",
+          "fiscal_year": 2025,
+          "section": "Item 1",
+          "source_file": "data/raw/10k/GS/GS_2025_0000886982-26-000091.htm",
+          "snippet": "\u2022\nGlobal Banking & Markets additionally includes the results from our transaction banking business, which are reported in Other (previously reported in Platform Solutions).\n\u2022\nWithin Global Banking & Markets, results rela"
+        },
+        {
+          "chunk_id": "17e311a9-9f98-5c6b-bcca-51bd0f9ca481",
+          "score": 0.75,
+          "ticker": "GS",
+          "fiscal_year": 2025,
+          "section": "Item 1",
+          "source_file": "data/raw/10k/GS/GS_2025_0000886982-26-000091.htm",
+          "snippet": "Goldman Sachs 2025 Form 10-K\n1\nTHE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES\nGlobal Banking & Markets\nGlobal Banking & Markets serves public and private sector clients and we seek to develop and maintain long-term relat"
+        },
+        {
+          "chunk_id": "c75127c3-e640-53f5-b354-a58fa0a5c058",
+          "score": 0.4444,
+          "ticker": "GS",
+          "fiscal_year": 2025,
+          "section": "Item 1",
+          "source_file": "data/raw/10k/GS/GS_2025_0000886982-26-000091.htm",
+          "snippet": "Our businesses are supported by our Global Investment Research business, which, as of December\n2025\n, provided fundamental research on approximately 3,000 companies worldwide and on approximately 50 national economies, a"
+        },
+        {
+          "chunk_id": "65783da1-7ffb-5dce-a31b-ee431e228c92",
+          "score": 0.3333,
+          "ticker": "GS",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/GS/GS_2025_0000886982-26-000091.htm",
+          "snippet": "64\nGoldman Sachs 2025 Form 10-K\nTHE GOLDMAN SACHS GROUP, INC. AND SUBSIDIARIES\nManagement\u2019s Discussion and Analysis\nBusiness Environment\nDuring 2025,\nthe global economy grew, including in the U.S., as economic activity r"
+        },
+        {
+          "chunk_id": "a50c214a-ce96-56a5-bd17-e4661b218c7a",
+          "score": 0.2909,
+          "ticker": "GS",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/GS/GS_2025_0000886982-26-000091.htm",
+          "snippet": "The allocation of common shareholders\u2019 equity and preferred stock dividends to each segment is based on the estimated amount of equity required to support the activities of the segment under relevant regulatory capital r"
+        }
+      ]
+    },
+    {
+      "query": "Pfizer patent expiration oncology pipeline risks",
+      "filter_ticker": "PFE",
+      "expected_ticker": "PFE",
+      "expected_section": "Item 1A",
+      "ticker_match": true,
+      "section_hit_at_5": false,
+      "results": [
+        {
+          "chunk_id": "4fb9648f-7f67-5ca1-8b25-64d273a0aff4",
+          "score": 0.5769,
+          "ticker": "PFE",
+          "fiscal_year": 2024,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/PFE/PFE_2024_0000078003-25-000054.htm",
+          "snippet": "Certain of our products have experienced patent-based expirations or loss of regulatory exclusivity in certain markets in the last few years, and we expect certain products to face increased generic competition over the "
+        },
+        {
+          "chunk_id": "aaf1b48e-c951-50a1-9639-087aac965497",
+          "score": 0.5,
+          "ticker": "PFE",
+          "fiscal_year": 2024,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/PFE/PFE_2024_0000078003-25-000054.htm",
+          "snippet": "\u2022\nInternal medicine product portfolio of brands in cardiovascular metabolic, as well as brands that have experienced patent-based expirations or loss of regulatory exclusivity.\n\u2022\nMigraine product portfolio.\n\u2022\nVaccines pr"
+        },
+        {
+          "chunk_id": "0cb2d1e5-52cc-5098-b18d-ea2ef9afbc82",
+          "score": 0.3333,
+          "ticker": "PFE",
+          "fiscal_year": 2023,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/PFE/PFE_2023_0000078003-24-000039.htm",
+          "snippet": "\u2022\nrisks to our products, patents and other intellectual property, such as: (i) claims of invalidity that could result in LOE; (ii) claims of patent infringement, including asserted and/or unasserted intellectual property"
+        },
+        {
+          "chunk_id": "e355d224-690d-578a-ab9c-c60a2dba36e1",
+          "score": 0.3333,
+          "ticker": "PFE",
+          "fiscal_year": 2024,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/PFE/PFE_2024_0000078003-25-000054.htm",
+          "snippet": "\u2022\nPfizer U.S. Commercial Division included the U.S. Primary Care and U.S. Specialty Care customer groups, the Chief Marketing Office, the Global Chief Medical Affairs Office and Global Access & Value.\n\u2022\nPfizer Internatio"
+        },
+        {
+          "chunk_id": "636a2139-df7c-55f9-a39a-7c99e8de6d3c",
+          "score": 0.25,
+          "ticker": "PFE",
+          "fiscal_year": 2025,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/PFE/PFE_2025_0000078003-26-000026.htm",
+          "snippet": "Accord for a Healthier World\nprogram aims to provide our full portfolio of patented and off-patent medicines and vaccines for which Pfizer holds global rights on a not-for-profit basis to 1.2 billion people living in 45 "
+        }
+      ]
+    },
+    {
+      "query": "Walmart e-commerce omnichannel comparable sales growth",
+      "filter_ticker": "WMT",
+      "expected_ticker": "WMT",
+      "expected_section": "Item 7",
+      "ticker_match": true,
+      "section_hit_at_5": true,
+      "results": [
+        {
+          "chunk_id": "cd293d93-4a3f-56b4-9b6a-dc9bf46b6288",
+          "score": 0.7,
+          "ticker": "WMT",
+          "fiscal_year": 2026,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/WMT/WMT_2026_0000104169-26-000055.htm",
+          "snippet": "Our discussion of our comparable sales below refers to our calendar comparable sales calculated using our fiscal calendar, which may result in differences when compared to comparable sales using the retail calendar (also"
+        },
+        {
+          "chunk_id": "76eb0b35-3818-5992-85e4-5210d3af4360",
+          "score": 0.55,
+          "ticker": "WMT",
+          "fiscal_year": 2026,
+          "section": "Item 1A",
+          "source_file": "data/raw/10k/WMT/WMT_2026_0000104169-26-000055.htm",
+          "snippet": "As noted above, customers are using digital means, including websites, captive and third-party digital applications, social media, and emerging agentic platforms to shop with us and our competitors and to do comparison s"
+        },
+        {
+          "chunk_id": "25987cf6-2b46-526b-b9a1-ac73c6c3f6e1",
+          "score": 0.4167,
+          "ticker": "WMT",
+          "fiscal_year": 2026,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/WMT/WMT_2026_0000104169-26-000055.htm",
+          "snippet": "Comparable sales is a metric that indicates the performance of our existing stores and clubs by measuring the change in sales for such stores and clubs, including eCommerce sales, for a particular period over the corresp"
+        },
+        {
+          "chunk_id": "5f3ecfec-80d4-5437-b4a0-7bb20d85fbf0",
+          "score": 0.4103,
+          "ticker": "WMT",
+          "fiscal_year": 2026,
+          "section": "Item 7",
+          "source_file": "data/raw/10k/WMT/WMT_2026_0000104169-26-000055.htm",
+          "snippet": "Note 8\n.\nAs a result of the factors discussed above, we reported $22.3 billion and $20.2 billion of consolidated net income for fiscal 2026 and 2025, respectively, which represent increases of $2.1 billion and $3.9 billi"
+        },
+        {
+          "chunk_id": "85409a81-b445-5491-aa58-b393d2a96399",
+          "score": 0.3333,
+          "ticker": "WMT",
+          "fiscal_year": 2026,
+          "section": "Item 1",
+          "source_file": "data/raw/10k/WMT/WMT_2026_0000104169-26-000055.htm",
+          "snippet": "We are enhancing our omnichannel capabilities through a combination of stores, eCommerce websites, mobile applications and service offerings, as well as our supply chain, combined with approximately 2.1 million associate"
+        }
+      ]
+    }
+  ]
+}
