@@ -12,7 +12,9 @@ dist/
 build/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
+htmlcov/
 
 # Downloaded raw & processed data (reproducible via scripts/download_data.py)
 data/raw/*
