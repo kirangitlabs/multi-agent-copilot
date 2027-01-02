@@ -49,9 +49,7 @@ def fetch_stock_prices(
     yf_ticker = yf.Ticker(ticker)
     hist = yf_ticker.history(period=period, interval=interval, auto_adjust=True)
     if hist.empty:
-        return pd.DataFrame(
-            columns=["ticker", "date", "open", "high", "low", "close", "volume"]
-        )
+        return pd.DataFrame(columns=["ticker", "date", "open", "high", "low", "close", "volume"])
 
     df = hist.reset_index()
     date_col = "Date" if "Date" in df.columns else df.columns[0]

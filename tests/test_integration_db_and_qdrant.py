@@ -18,14 +18,15 @@ def test_copilot_ro_cannot_insert_update_or_drop() -> None:
             assert count > 0
 
         for stmt in (
-            "INSERT INTO companies (ticker, name, sector, industry, hq_city, hq_state, hq_country) "
-            "VALUES ('TEST', 'Test Co', 'Tech', 'Soft', 'NYC', 'NY', 'US')",
+            (
+                "INSERT INTO companies (ticker, name, sector, industry, hq_city, hq_state, hq_country) "
+                "VALUES ('TEST', 'Test Co', 'Tech', 'Soft', 'NYC', 'NY', 'US')"
+            ),
             "UPDATE companies SET sector = 'Hacked' WHERE ticker = 'JPM'",
             "DROP TABLE companies",
         ):
-            with pytest.raises(psycopg.Error):
-                with conn.cursor() as cur:
-                    cur.execute(stmt)
+            with pytest.raises(psycopg.Error), conn.cursor() as cur:
+                cur.execute(stmt)
             conn.rollback()
 
 

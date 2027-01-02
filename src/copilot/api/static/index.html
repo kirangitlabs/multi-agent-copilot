@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Agent Financial Research Copilot</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18233f;
+      --border: #253357;
+      --text: #e6ecf8;
+      --muted: #93a4c8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      font-weight: 800; color: #071020; font-size: 15px;
+    }
+    .brand h1 { font-size: 17px; margin: 0; font-weight: 700; }
+    .brand p { font-size: 12px; margin: 2px 0 0; color: var(--muted); }
+    .status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--success); box-shadow: 0 0 8px rgba(52,211,153,0.6); }
+    .dot.err { background: var(--danger); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 14px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    }
+    textarea {
+      width: 100%; min-height: 92px; resize: vertical;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font-family: inherit; font-size: 14px; line-height: 1.45;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    .controls {
+      display: flex; gap: 10px; align-items: center;
+      margin-top: 12px; flex-wrap: wrap;
+    }
+    select, input[type="text"] {
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f; font-weight: 700; font-size: 13px;
+      border: none; border-radius: 8px; padding: 9px 18px;
+      cursor: pointer; margin-left: auto;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; padding: 6px 10px;
+      border-radius: 8px; cursor: pointer; text-align: left;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip span.tag {
+      font-size: 10px; text-transform: uppercase; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; margin-right: 5px;
+    }
+    .tag-docs { background: rgba(129,140,248,0.22); color: #c7d2fe; }
+    .tag-sql { background: rgba(56,189,248,0.22); color: #bae6fd; }
+    .tag-both { background: rgba(52,211,153,0.2); color: #a7f3d0; }
+
+    .meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 4px 9px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+    }
+    .badge.ok { border-color: rgba(52,211,153,0.5); color: var(--success); }
+    .badge.warn { border-color: rgba(251,191,36,0.5); color: var(--warn); }
+
+    .answer-body { font-size: 14px; line-height: 1.65; white-space: pre-wrap; }
+    .answer-body h3 { margin: 14px 0 6px; font-size: 14px; color: var(--accent); }
+    .cite-pill {
+      display: inline-block; font-family: var(--mono); font-size: 11px;
+      background: rgba(56,189,248,0.14); color: var(--accent);
+      padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(56,189,248,0.3);
+    }
+
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 12px; font-size: 12px; font-weight: 600;
+      border-bottom: 2px solid transparent; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    pre.sql-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; font-family: var(--mono);
+      font-size: 12px; overflow-x: auto; color: #bae6fd; margin: 0 0 12px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      padding: 7px 9px; border-bottom: 1px solid var(--border);
+      text-align: left; white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+
+    .chunk {
+      border: 1px solid var(--border); background: var(--bg);
+      border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .chunk-head {
+      display: flex; justify-content: space-between; font-size: 11px;
+      color: var(--accent); font-family: var(--mono); margin-bottom: 6px;
+    }
+    .chunk-text { font-size: 12px; color: #cfd8ec; line-height: 1.5; }
+    .trace-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: 8px; background: var(--bg);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 12px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px;
+    }
+    .stat .val { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">MA</div>
+        <div>
+          <h1>Multi-Agent Research &amp; Analytics Copilot</h1>
+          <p>LangGraph &middot; Qdrant Hybrid RAG (SEC 10-K) &middot; Read-Only PostgreSQL Text-to-SQL</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span id="pg-dot" class="dot"></span><span id="pg-status">PostgreSQL...</span></span>
+        <span class="pill"><span id="qd-dot" class="dot"></span><span id="qd-status">Qdrant...</span></span>
+        <span class="pill"><span id="llm-status">Provider: ...</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div>
+        <section class="card">
+          <h2>Ask a Financial Question</h2>
+          <textarea id="question" placeholder="Example: Compare the 2025 net profit margins of AAPL and MSFT from the database, and summarize how each company explains margin performance in its 10-K."></textarea>
+          <div class="controls">
+            <select id="ticker-filter">
+              <option value="">All Tickers (auto)</option>
+              <option>AAPL</option><option>AMZN</option><option>BAC</option>
+              <option>GS</option><option>JNJ</option><option>JPM</option>
+              <option>MSFT</option><option>PFE</option><option>UNH</option><option>WMT</option>
+            </select>
+            <select id="year-filter">
+              <option value="">All Fiscal Years</option>
+              <option value="2026">FY2026</option>
+              <option value="2025">FY2025</option>
+              <option value="2024">FY2024</option>
+              <option value="2023">FY2023</option>
+            </select>
+            <button id="ask-btn" class="primary" onclick="submitQuestion()">Run Copilot</button>
+          </div>
+          <div class="chips">
+            <button class="chip" onclick="useExample('What are JPMorgan Chase (JPM) main credit risk factors in its latest 10-K?')">
+              <span class="tag tag-docs">DOCS</span>JPM credit risk factors
+            </button>
+            <button class="chip" onclick="useExample('Which company had the highest revenue growth percentage from 2024 to 2025?')">
+              <span class="tag tag-sql">SQL</span>Highest revenue growth 2024→2025
+            </button>
+            <button class="chip" onclick="useExample('Which Healthcare company (PFE, JNJ, UNH) had the highest revenue per employee in 2025?')">
+              <span class="tag tag-sql">SQL</span>Healthcare revenue per employee
+            </button>
+            <button class="chip" onclick="useExample('Compare the 2025 net profit margins of AAPL and MSFT from the database, and explain how each 10-K describes margin performance.')">
+              <span class="tag tag-both">BOTH</span>AAPL vs MSFT margins + 10-K
+            </button>
+            <button class="chip" onclick="useExample('Find the company with the highest total_liabilities / total_assets ratio in 2025, and explain its leverage risks from its 10-K.')">
+              <span class="tag tag-both">BOTH</span>Highest leverage ratio + risks
+            </button>
+          </div>
+        </section>
+
+        <section class="card" id="answer-card" style="display:none;">
+          <h2>Synthesized Answer</h2>
+          <div class="meta-row" id="meta-row"></div>
+          <div class="answer-body" id="answer-body"></div>
+        </section>
+
+        <section class="card" id="inspect-card" style="display:none;">
+          <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('trace', this)">Agent Trace</button>
+            <button class="tab-btn" onclick="showTab('sql', this)">SQL &amp; Table</button>
+            <button class="tab-btn" onclick="showTab('chunks', this)">10-K Chunks</button>
+          </div>
+          <div id="tab-trace" class="tab-panel active"></div>
+          <div id="tab-sql" class="tab-panel"></div>
+          <div id="tab-chunks" class="tab-panel"></div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h2>Measured Dataset &amp; Eval Stats</h2>
+          <div class="stat-grid" id="stats-grid">
+            <div class="stat"><div class="val" id="st-companies">-</div><div class="lbl">Companies (PG)</div></div>
+            <div class="stat"><div class="val" id="st-financials">-</div><div class="lbl">Financial Rows (PG)</div></div>
+            <div class="stat"><div class="val" id="st-prices">-</div><div class="lbl">Stock Price Rows (PG)</div></div>
+            <div class="stat"><div class="val" id="st-chunks">-</div><div class="lbl">10-K Chunks (Qdrant)</div></div>
+            <div class="stat"><div class="val" id="st-routing">-</div><div class="lbl">Router Benchmark</div></div>
+            <div class="stat"><div class="val" id="st-safety">-</div><div class="lbl">SQL Guardrail Tests</div></div>
+          </div>
+          <p class="muted" style="margin:12px 0 0;">All metrics are loaded live from PostgreSQL/Qdrant readiness checks and <code>results/*.json</code>.</p>
+        </section>
+
+        <section class="card">
+          <h2>How the Graph Routes</h2>
+          <div class="muted" style="line-height:1.6;">
+            <strong>1. Router</strong> classifies the question into <code>docs</code>, <code>sql</code>, or <code>both</code> and extracts tickers, years, and 10-K sections.<br><br>
+            <strong>2. Parallel Agents</strong> fan out to Qdrant hybrid search (dense <code>bge-small</code> + sparse <code>BM25/IDF</code> RRF) and/or hardened read-only PostgreSQL (<code>copilot_ro</code>).<br><br>
+            <strong>3. Writer &amp; Critic</strong> draft a cited answer, verify citations &amp; grounding, revise if needed, and return full provenance.
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatAnswer(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+      safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+      safe = safe.replace(/\[(PostgreSQL|[A-Z]{1,6}\s+FY\d{4}\s+Item\s+\w+)\]/g, '<span class="cite-pill">[$1]</span>');
+      return safe;
+    }
+
+    function useExample(q) {
+      document.getElementById("question").value = q;
+      document.getElementById("ticker-filter").value = "";
+      document.getElementById("year-filter").value = "";
+      submitQuestion();
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+
+    async function loadStatus() {
+      try {
+        const h = await (await fetch("/health")).json();
+        document.getElementById("llm-status").textContent = "Provider: " + h.provider;
+      } catch (_) {}
+      try {
+        const r = await (await fetch("/ready")).json();
+        const pgDot = document.getElementById("pg-dot");
+        const qdDot = document.getElementById("qd-dot");
+        pgDot.className = "dot " + (r.postgres.ok ? "ok" : "err");
+        qdDot.className = "dot " + (r.qdrant.ok ? "ok" : "err");
+        document.getElementById("pg-status").textContent = r.postgres.ok
+          ? `Postgres (${r.postgres.stock_prices} prices)` : "Postgres offline";
+        document.getElementById("qd-status").textContent = r.qdrant.ok
+          ? `Qdrant (${r.qdrant.points} chunks)` : "Qdrant offline";
+        if (r.postgres.ok) {
+          document.getElementById("st-companies").textContent = r.postgres.companies;
+          document.getElementById("st-financials").textContent = r.postgres.financials;
+          document.getElementById("st-prices").textContent = r.postgres.stock_prices.toLocaleString();
+        }
+        if (r.qdrant.ok) {
+          document.getElementById("st-chunks").textContent = r.qdrant.points.toLocaleString();
+        }
+      } catch (_) {}
+      try {
+        const m = (await (await fetch("/metrics")).json()).results || {};
+        if (m["eval_report.json"]) {
+          const ev = m["eval_report.json"];
+          if (ev.routing) {
+            document.getElementById("st-routing").textContent =
+              `${ev.routing.correct}/${ev.routing.total} (${Math.round(ev.routing.accuracy * 100)}%)`;
+          }
+          if (ev.sql_safety) {
+            document.getElementById("st-safety").textContent =
+              `${ev.sql_safety.blocked}/${ev.sql_safety.total_unsafe}`;
+          }
+        }
+        if (m["ingest_report.json"] && document.getElementById("st-chunks").textContent === "-") {
+          document.getElementById("st-chunks").textContent =
+            (m["ingest_report.json"].qdrant_points_count || 0).toLocaleString();
+        }
+        if (m["etl_report.json"] && document.getElementById("st-companies").textContent === "-") {
+          const rc = m["etl_report.json"].postgres_row_counts || {};
+          document.getElementById("st-companies").textContent = rc.companies ?? "-";
+          document.getElementById("st-financials").textContent = rc.financials ?? "-";
+          document.getElementById("st-prices").textContent = rc.stock_prices ?? "-";
+        }
+      } catch (_) {}
+    }
+
+    async function submitQuestion() {
+      const q = document.getElementById("question").value.trim();
+      if (!q) return;
+      const btn = document.getElementById("ask-btn");
+      btn.disabled = true; btn.textContent = "Running...";
+      const ticker = document.getElementById("ticker-filter").value;
+      const yearVal = document.getElementById("year-filter").value;
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: q,
+            tickers: ticker ? [ticker] : [],
+            fiscal_year: yearVal ? parseInt(yearVal, 10) : null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+        renderResult(data);
+      } catch (err) {
+        document.getElementById("answer-card").style.display = "block";
+        document.getElementById("meta-row").innerHTML = `<span class="badge warn">Error</span>`;
+        document.getElementById("answer-body").textContent = String(err.message || err);
+      } finally {
+        btn.disabled = false; btn.textContent = "Run Copilot";
+      }
+    }
+
+    function renderResult(d) {
+      document.getElementById("answer-card").style.display = "block";
+      document.getElementById("inspect-card").style.display = "block";
+
+      document.getElementById("meta-row").innerHTML = `
+        <span class="badge">Route: ${escapeHtml(d.route.toUpperCase())} (${escapeHtml(d.route_method)})</span>
+        <span class="badge">Provider: ${escapeHtml(d.provider)}</span>
+        <span class="badge ${d.critic_approved ? "ok" : "warn"}">Critic: ${d.critic_approved ? "APPROVED" : "REVISE"} (${d.critic_score})</span>
+        <span class="badge">${d.latency_ms} ms</span>
+      `;
+      document.getElementById("answer-body").innerHTML = formatAnswer(d.answer);
+
+      // Trace tab
+      const traceHtml = (d.trace || []).map(t => `
+        <div class="trace-item">
+          <div><strong>${escapeHtml(t.node)}</strong> <span class="muted">${escapeHtml(JSON.stringify(Object.fromEntries(Object.entries(t).filter(([k]) => !["node","duration_ms"].includes(k)))))}</span></div>
+          <span class="muted">${t.duration_ms} ms</span>
+        </div>
+      `).join("") || `<div class="empty">No trace recorded.</div>`;
+      document.getElementById("tab-trace").innerHTML = traceHtml;
+
+      // SQL tab
+      if (d.sql_result) {
+        const sr = d.sql_result;
+        let tableHtml = "";
+        if (sr.error) {
+          tableHtml = `<div class="empty" style="color:var(--danger);">SQL Error: ${escapeHtml(sr.error)}</div>`;
+        } else if (sr.rows && sr.rows.length) {
+          const ths = sr.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+          const trs = sr.rows.map(r => `<tr>${sr.columns.map(c => `<td>${escapeHtml(r[c])}</td>`).join("")}</tr>`).join("");
+          tableHtml = `<div class="table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+        } else {
+          tableHtml = `<div class="empty">0 rows returned.</div>`;
+        }
+        document.getElementById("tab-sql").innerHTML = `<pre class="sql-box">${escapeHtml(sr.sql || "")}</pre>${tableHtml}`;
+      } else {
+        document.getElementById("tab-sql").innerHTML = `<div class="empty">SQL agent was not invoked for this route.</div>`;
+      }
+
+      // Chunks tab
+      if (d.rag_results && d.rag_results.length) {
+        document.getElementById("tab-chunks").innerHTML = d.rag_results.map(c => `
+          <div class="chunk">
+            <div class="chunk-head"><span>${escapeHtml(c.citation)}</span><span>score ${c.score}</span></div>
+            <div class="chunk-text">${escapeHtml(c.text.slice(0, 600))}${c.text.length > 600 ? "..." : ""}</div>
+          </div>
+        `).join("");
+      } else {
+        const msg = d.rag_error ? `RAG error: ${escapeHtml(d.rag_error)}` : "RAG agent was not invoked or returned 0 chunks.";
+        document.getElementById("tab-chunks").innerHTML = `<div class="empty">${msg}</div>`;
+      }
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>

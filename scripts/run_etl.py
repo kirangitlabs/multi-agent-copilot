@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import psycopg
 
@@ -77,17 +77,16 @@ def main() -> None:
     upsert_financials(settings.postgres_dsn, fin_rows)
     upsert_stock_prices(settings.postgres_dsn, price_rows)
 
-    with psycopg.connect(settings.postgres_ro_dsn) as conn:
-        with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) FROM companies")
-            pg_companies = int(cur.fetchone()[0])  # type: ignore[index]
-            cur.execute("SELECT COUNT(*) FROM financials")
-            pg_financials = int(cur.fetchone()[0])  # type: ignore[index]
-            cur.execute("SELECT COUNT(*) FROM stock_prices")
-            pg_prices = int(cur.fetchone()[0])  # type: ignore[index]
+    with psycopg.connect(settings.postgres_ro_dsn) as conn, conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM companies")
+        pg_companies = int(cur.fetchone()[0])  # type: ignore[index]
+        cur.execute("SELECT COUNT(*) FROM financials")
+        pg_financials = int(cur.fetchone()[0])  # type: ignore[index]
+        cur.execute("SELECT COUNT(*) FROM stock_prices")
+        pg_prices = int(cur.fetchone()[0])  # type: ignore[index]
 
     report = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "tables": {
             "companies": companies_res.to_dict(),
             "financials": financials_res.to_dict(),

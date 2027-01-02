@@ -1,0 +1,30 @@
+{
+  "generated_at": "2027-01-02T03:24:00.362387+00:00",
+  "config": {
+    "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+    "output_dir": "artifacts/router_lora",
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "epochs": 3,
+    "batch_size": 4,
+    "learning_rate": 0.0002,
+    "max_length": 256
+  },
+  "train_examples": 24,
+  "val_examples": 6,
+  "train_label_distribution": {
+    "docs": 8,
+    "sql": 8,
+    "both": 8
+  },
+  "sample_prompt": "### Instruction:\nClassify the financial analysis question into exactly one route: `docs` (10-K qualitative disclosures), `sql` (PostgreSQL quantitative metrics), or `both` (combined quantitative + 10-K explanation).\n\n### Question:\nWhat patent expiration and pipeline risks does Pfizer (`PFE`) disclose in its latest 10-K?\n\n### Route:\n",
+  "status": "dry_run_validated",
+  "note": "Dataset and LoRA configuration validated. Re-run with --train (GPU recommended) to fit adapter weights.",
+  "train_jsonl": "data/processed/router_lora/train.jsonl",
+  "val_jsonl": "data/processed/router_lora/val.jsonl"
+}

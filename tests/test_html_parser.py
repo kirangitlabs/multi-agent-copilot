@@ -34,7 +34,7 @@ def test_parse_standard_10k_skips_financial_tables() -> None:
         <p>Item 8. Financial Statements</p>
       </body>
     </html>
-    """.encode("utf-8")
+    """.encode()
 
     res = parse_10k_sections(
         html_bytes=html,
@@ -78,7 +78,7 @@ def test_parse_bank_10k_cross_reference_fallback() -> None:
       <p>{mkt_body}</p>
       <p>Consolidated Statements of Income</p>
     </body></html>
-    """.encode("utf-8")
+    """.encode()
 
     res = parse_10k_sections(
         html_bytes=html,
@@ -98,10 +98,10 @@ def test_parse_10k_flags_missing_section() -> None:
     html = b"<html><body><p>Item 1. Business</p><p>Too short.</p></body></html>"
     res = parse_10k_sections(
         html_bytes=html,
-        ticker="GS",
+        ticker="MSFT",
         fiscal_year=2025,
-        report_date="2025-12-31",
-        source_file="gs_2025.htm",
+        report_date="2025-06-30",
+        source_file="msft_2025.htm",
         min_section_chars=500,
     )
     assert res.passed is False

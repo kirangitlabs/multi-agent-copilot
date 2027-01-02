@@ -6,16 +6,16 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_TICKERS: list[str] = [
-    "JPM",   # Financials
-    "BAC",   # Financials
-    "GS",    # Financials
+    "JPM",  # Financials
+    "BAC",  # Financials
+    "GS",  # Financials
     "AAPL",  # Technology
     "MSFT",  # Technology
     "AMZN",  # Consumer / Retail
-    "WMT",   # Consumer / Retail
-    "PFE",   # Healthcare
-    "JNJ",   # Healthcare
-    "UNH",   # Healthcare
+    "WMT",  # Consumer / Retail
+    "PFE",  # Healthcare
+    "JNJ",  # Healthcare
+    "UNH",  # Healthcare
 ]
 
 
@@ -58,6 +58,27 @@ class Settings(BaseSettings):
     qdrant_collection: str = "sec_10k_chunks"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     sparse_model: str = "Qdrant/bm25"
+
+    # LLM & Observability
+    llm_provider: str = Field(
+        default="auto",
+        description="LLM provider: 'auto', 'gemini', or 'fallback'.",
+    )
+    gemini_api_key: str = Field(default="", description="Google Gemini API key.")
+    gemini_model: str = Field(default="gemini-2.5-flash", description="Gemini model name.")
+    langchain_api_key: str = Field(default="", description="Optional LangSmith API key.")
+    langchain_tracing_v2: bool = Field(default=False, description="Enable LangSmith tracing.")
+    langchain_project: str = Field(
+        default="multi-agent-copilot",
+        description="LangSmith project name.",
+    )
+
+    # API & Agent Guardrails
+    api_host: str = "0.0.0.0"
+    api_port: int = 8000
+    sql_max_rows: int = Field(default=50, ge=1, le=500)
+    rag_top_k: int = Field(default=5, ge=1, le=20)
+    max_critic_revisions: int = Field(default=1, ge=0, le=3)
 
     @field_validator("sec_user_agent")
     @classmethod

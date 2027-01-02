@@ -6,11 +6,12 @@ import argparse
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
 
+from copilot.common import build_vector_store
 from copilot.config import Settings
 from copilot.ingest.chunker import (
     DocumentChunk,
@@ -18,7 +19,6 @@ from copilot.ingest.chunker import (
     compute_chunk_stats,
 )
 from copilot.ingest.html_parser import DEFAULT_MIN_SECTION_CHARS, FilingParseResult, parse_10k_file
-from copilot.ingest.vector_store import HybridVectorStore
 
 
 def parse_args() -> argparse.Namespace:
@@ -31,7 +31,9 @@ def parse_args() -> argparse.Namespace:
         help="Minimum character count required per target 10-K section.",
     )
     parser.add_argument("--chunk-size", type=int, default=1500, help="Chunk size in characters.")
-    parser.add_argument("--chunk-overlap", type=int, default=200, help="Chunk overlap in characters.")
+    parser.add_argument(
+        "--chunk-overlap", type=int, default=200, help="Chunk overlap in characters."
+    )
     return parser.parse_args()
 
 
@@ -50,7 +52,9 @@ def main() -> None:
     parsed_results: list[FilingParseResult] = []
     filing_reports: list[dict[str, object]] = []
 
-    print(f"Parsing {len(filings)} 10-K HTML filings (min_section_chars={args.min_section_chars})...")
+    print(
+        f"Parsing {len(filings)} 10-K HTML filings (min_section_chars={args.min_section_chars})..."
+    )
     for item in filings:
         path = Path(item["local_path"])
         res = parse_10k_file(
@@ -87,7 +91,7 @@ def main() -> None:
 
     if failed_filings:
         report = {
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "status": "FAILED_VALIDATION",
             "min_section_chars": args.min_section_chars,
             "filings_total": len(filing_reports),
@@ -102,13 +106,7 @@ def main() -> None:
         )
         sys.exit(1)
 
-    store = HybridVectorStore(
-        host=settings.qdrant_host,
-        port=settings.qdrant_port,
-        collection_name=settings.qdrant_collection,
-        embedding_model=settings.embedding_model,
-        sparse_model=settings.sparse_model,
-    )
+    store = build_vector_store(settings)
     store.ensure_collection()
 
     all_chunks: list[DocumentChunk] = []
@@ -142,7 +140,7 @@ def main() -> None:
     )
 
     report = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "status": "SUCCESS",
         "collection": settings.qdrant_collection,
         "embedding_model": settings.embedding_model,
@@ -172,8 +170,12 @@ def main() -> None:
     print(f"  Filings parsed       : {len(filing_reports)}")
     print(f"  Total chunks         : {dist.total_chunks}")
     print(f"  Qdrant points count  : {points_count}")
-    print(f"  Chunk len (min/med/p95/max): {dist.min_chars}/{dist.median_chars}/{dist.p95_chars}/{dist.max_chars}")
-    print(f"  Dropped numeric/short: {dist.dropped_numeric_chunks}/{dist.dropped_short_chunks} (merged: {dist.merged_short_chunks})")
+    print(
+        f"  Chunk len (min/med/p95/max): {dist.min_chars}/{dist.median_chars}/{dist.p95_chars}/{dist.max_chars}"
+    )
+    print(
+        f"  Dropped numeric/short: {dist.dropped_numeric_chunks}/{dist.dropped_short_chunks} (merged: {dist.merged_short_chunks})"
+    )
     print(f"  Embed + upsert time  : {elapsed}s")
     print(f"  Report saved to      : {report_path}")
 

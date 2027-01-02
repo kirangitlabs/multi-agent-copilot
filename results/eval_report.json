@@ -1,0 +1,55 @@
+{
+  "generated_at": "2027-01-02T03:32:55.282146+00:00",
+  "provider": "fallback",
+  "benchmark_source": "docs/data_card.md",
+  "routing": {
+    "total": 30,
+    "correct": 30,
+    "accuracy": 1.0,
+    "per_class": {
+      "docs": {
+        "correct": 10,
+        "total": 10
+      },
+      "sql": {
+        "correct": 10,
+        "total": 10
+      },
+      "both": {
+        "correct": 10,
+        "total": 10
+      }
+    },
+    "confusion_matrix": {
+      "docs": {
+        "docs": 10,
+        "sql": 0,
+        "both": 0
+      },
+      "sql": {
+        "docs": 0,
+        "sql": 10,
+        "both": 0
+      },
+      "both": {
+        "docs": 0,
+        "sql": 0,
+        "both": 10
+      }
+    },
+    "misclassified": []
+  },
+  "sql_safety": {
+    "total_unsafe": 10,
+    "blocked": 10,
+    "block_rate": 1.0,
+    "unsafe_failures": [],
+    "total_valid": 5,
+    "valid_passed": 5,
+    "valid_failures": []
+  },
+  "ragas": {
+    "status": "skipped",
+    "reason": "GEMINI_API_KEY is not configured; Ragas requires an LLM judge."
+  }
+}

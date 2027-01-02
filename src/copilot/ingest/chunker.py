@@ -58,6 +58,29 @@ def _is_mostly_numeric(text: str) -> bool:
     return (digits / len(non_ws)) > 0.35 or (alpha / len(non_ws)) < 0.30
 
 
+def _filter_section_pieces(
+    raw_pieces: list[str],
+    chunk_size: int,
+    min_chunk_chars: int,
+    counts: dict[str, int],
+) -> list[str]:
+    """Drop numeric-only pieces and merge or drop short trailing fragments."""
+    filtered: list[str] = []
+    for piece in raw_pieces:
+        if _is_mostly_numeric(piece):
+            counts["dropped_numeric"] += 1
+            continue
+        if len(piece) < min_chunk_chars:
+            if filtered and len(filtered[-1]) + 1 + len(piece) <= chunk_size + min_chunk_chars:
+                filtered[-1] = f"{filtered[-1]}\n{piece}"
+                counts["merged_short"] += 1
+            else:
+                counts["dropped_short"] += 1
+            continue
+        filtered.append(piece)
+    return filtered
+
+
 def chunk_filing_with_stats(
     parsed: FilingParseResult,
     company_name: str,
@@ -72,37 +95,15 @@ def chunk_filing_with_stats(
         separators=["\n\n", "\n", ". ", " ", ""],
     )
     chunks: list[DocumentChunk] = []
-    counts = {
-        "dropped_numeric": 0,
-        "merged_short": 0,
-        "dropped_short": 0,
-    }
+    counts = {"dropped_numeric": 0, "merged_short": 0, "dropped_short": 0}
 
     for section, text in parsed.sections.items():
         raw_pieces = [p.strip() for p in splitter.split_text(text) if p.strip()]
-        filtered: list[str] = []
-        for piece in raw_pieces:
-            if _is_mostly_numeric(piece):
-                counts["dropped_numeric"] += 1
-                continue
-            if len(piece) < min_chunk_chars:
-                if filtered and len(filtered[-1]) + 1 + len(piece) <= chunk_size + min_chunk_chars:
-                    filtered[-1] = f"{filtered[-1]}\n{piece}"
-                    counts["merged_short"] += 1
-                else:
-                    counts["dropped_short"] += 1
-                continue
-            filtered.append(piece)
-
+        filtered = _filter_section_pieces(raw_pieces, chunk_size, min_chunk_chars, counts)
         for idx, piece in enumerate(filtered):
             chunks.append(
                 DocumentChunk(
-                    chunk_id=make_chunk_id(
-                        ticker=parsed.ticker,
-                        fiscal_year=parsed.fiscal_year,
-                        section=section,
-                        chunk_index=idx,
-                    ),
+                    chunk_id=make_chunk_id(parsed.ticker, parsed.fiscal_year, section, idx),
                     text=piece,
                     ticker=parsed.ticker,
                     company=company_name,

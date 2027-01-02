@@ -49,10 +49,32 @@ def test_clean_financials_and_stock_prices_log_drops(spark: SparkSession) -> Non
 
     fin_raw = spark.createDataFrame(
         [
-            ("JPM", "19617", "2024", "2024-12-31", "2025-02-14", "177556000000", "58471000000", "4002814000000", "3658056000000", "19.75"),
+            (
+                "JPM",
+                "19617",
+                "2024",
+                "2024-12-31",
+                "2025-02-14",
+                "177556000000",
+                "58471000000",
+                "4002814000000",
+                "3658056000000",
+                "19.75",
+            ),
             ("ORPHAN", "999", "2024", "2024-12-31", "2025-02-14", "100", "10", "50", "20", "1.0"),
         ],
-        ["ticker", "cik", "fiscal_year", "period_end", "filed_date", "revenue", "net_income", "total_assets", "total_liabilities", "eps_diluted"],
+        [
+            "ticker",
+            "cik",
+            "fiscal_year",
+            "period_end",
+            "filed_date",
+            "revenue",
+            "net_income",
+            "total_assets",
+            "total_liabilities",
+            "eps_diluted",
+        ],
     )
     fin_res = clean_financials_df(fin_raw, companies_res.df)
     assert fin_res.clean_count == 1

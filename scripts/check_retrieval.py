@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timezone
-
+from copilot.common import build_vector_store, utc_now_iso, write_json_report
 from copilot.config import Settings
-from copilot.ingest.vector_store import HybridVectorStore
 
 SMOKE_TEST_QUERIES: list[dict[str, object]] = [
     {
@@ -71,15 +68,7 @@ SMOKE_TEST_QUERIES: list[dict[str, object]] = [
 def main() -> None:
     """Execute the 8 smoke-test queries and save results/retrieval_check.json."""
     settings = Settings()
-    settings.results_dir.mkdir(parents=True, exist_ok=True)
-
-    store = HybridVectorStore(
-        host=settings.qdrant_host,
-        port=settings.qdrant_port,
-        collection_name=settings.qdrant_collection,
-        embedding_model=settings.embedding_model,
-        sparse_model=settings.sparse_model,
-    )
+    store = build_vector_store(settings)
 
     records: list[dict[str, object]] = []
     passed_count = 0
@@ -136,13 +125,12 @@ def main() -> None:
 
     output = {
         "kind": "smoke_test",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": utc_now_iso(),
         "total_queries": len(SMOKE_TEST_QUERIES),
         "passed": passed_count,
         "queries": records,
     }
-    out_path = settings.results_dir / "retrieval_check.json"
-    out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    out_path = write_json_report(settings.results_dir / "retrieval_check.json", output)
     print(f"\nSmoke test: {passed_count}/{len(SMOKE_TEST_QUERIES)} passed -> {out_path}")
 
 

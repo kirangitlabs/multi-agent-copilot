@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import psycopg
 from psycopg import sql
@@ -83,6 +84,45 @@ COMMENT ON COLUMN stock_prices.volume IS 'Daily share trading volume (BIGINT).';
 """
 
 
+def _ensure_ro_role(cur: psycopg.Cursor[Any], ro_user: str, ro_password: str) -> None:
+    """Create or update the read-only PostgreSQL role credentials."""
+    cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (ro_user,))
+    action = "CREATE ROLE" if cur.fetchone() is None else "ALTER ROLE"
+    cur.execute(
+        sql.SQL(f"{action} {{}} WITH LOGIN PASSWORD {{}}").format(
+            sql.Identifier(ro_user),
+            sql.Literal(ro_password),
+        )
+    )
+
+
+def _grant_ro_privileges(
+    cur: psycopg.Cursor[Any],
+    ro_user: str,
+    db_name: str,
+    rw_user: str,
+) -> None:
+    """Apply least-privilege SELECT-only grants and session guardrails to the RO role."""
+    cur.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+    for statement in (
+        sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+            sql.Identifier(db_name), sql.Identifier(ro_user)
+        ),
+        sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(sql.Identifier(ro_user)),
+        sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA public TO {}").format(
+            sql.Identifier(ro_user)
+        ),
+        sql.SQL(
+            "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA public GRANT SELECT ON TABLES TO {}"
+        ).format(sql.Identifier(rw_user), sql.Identifier(ro_user)),
+        sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(
+            sql.Identifier(ro_user)
+        ),
+        sql.SQL("ALTER ROLE {} SET statement_timeout = '10s'").format(sql.Identifier(ro_user)),
+    ):
+        cur.execute(statement)
+
+
 def init_schema_and_ro_role(
     dsn: str,
     ro_user: str,
@@ -91,63 +131,11 @@ def init_schema_and_ro_role(
     rw_user: str,
 ) -> None:
     """Create tables, indexes, column comments, and hardened read-only role."""
-    with psycopg.connect(dsn) as conn:
-        with conn.cursor() as cur:
-            cur.execute(SCHEMA_DDL)
-            cur.execute(COMMENTS_DDL)
-
-            cur.execute(
-                "SELECT 1 FROM pg_roles WHERE rolname = %s",
-                (ro_user,),
-            )
-            if cur.fetchone() is None:
-                cur.execute(
-                    sql.SQL("CREATE ROLE {} WITH LOGIN PASSWORD {}").format(
-                        sql.Identifier(ro_user),
-                        sql.Literal(ro_password),
-                    )
-                )
-            else:
-                cur.execute(
-                    sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {}").format(
-                        sql.Identifier(ro_user),
-                        sql.Literal(ro_password),
-                    )
-                )
-
-            cur.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
-            cur.execute(
-                sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
-                    sql.Identifier(db_name),
-                    sql.Identifier(ro_user),
-                )
-            )
-            cur.execute(
-                sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(
-                    sql.Identifier(ro_user)
-                )
-            )
-            cur.execute(
-                sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA public TO {}").format(
-                    sql.Identifier(ro_user)
-                )
-            )
-            cur.execute(
-                sql.SQL(
-                    "ALTER DEFAULT PRIVILEGES FOR ROLE {} IN SCHEMA public "
-                    "GRANT SELECT ON TABLES TO {}"
-                ).format(sql.Identifier(rw_user), sql.Identifier(ro_user))
-            )
-            cur.execute(
-                sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(
-                    sql.Identifier(ro_user)
-                )
-            )
-            cur.execute(
-                sql.SQL("ALTER ROLE {} SET statement_timeout = '10s'").format(
-                    sql.Identifier(ro_user)
-                )
-            )
+    with psycopg.connect(dsn) as conn, conn.cursor() as cur:
+        cur.execute(SCHEMA_DDL)
+        cur.execute(COMMENTS_DDL)
+        _ensure_ro_role(cur, ro_user, ro_password)
+        _grant_ro_privileges(cur, ro_user, db_name, rw_user)
         conn.commit()
 
 

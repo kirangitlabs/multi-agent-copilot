@@ -134,25 +134,8 @@ def clean_financials_df(
     )
 
 
-def clean_stock_prices_df(
-    df: DataFrame,
-    valid_tickers_df: DataFrame,
-) -> TableCleaningResult:
-    """Clean stock_prices DataFrame, drop invalid/negative prices, and log drops."""
-    df = _standardize_columns(df)
-    raw_count = df.count()
-    reasons: dict[str, int] = {}
-
-    df = (
-        df.withColumn("ticker", F.upper(F.trim(F.col("ticker"))))
-        .withColumn("date", F.to_date(F.col("date")))
-        .withColumn("open", F.col("open").cast(DecimalType(14, 4)))
-        .withColumn("high", F.col("high").cast(DecimalType(14, 4)))
-        .withColumn("low", F.col("low").cast(DecimalType(14, 4)))
-        .withColumn("close", F.col("close").cast(DecimalType(14, 4)))
-        .withColumn("volume", F.col("volume").cast(LongType()))
-    )
-
+def _filter_invalid_prices(df: DataFrame, reasons: dict[str, int]) -> DataFrame:
+    """Drop rows with null PKs, non-positive OHLC prices, or negative volume."""
     null_pk = df.filter(F.col("ticker").isNull() | F.col("date").isNull()).count()
     if null_pk > 0:
         reasons["null_primary_key"] = null_pk
@@ -173,8 +156,17 @@ def clean_stock_prices_df(
     bad_prices = df.filter(invalid_price_cond).count()
     if bad_prices > 0:
         reasons["non_positive_price_or_negative_volume"] = bad_prices
-    df = df.filter(~invalid_price_cond)
+    return df.filter(~invalid_price_cond)
 
+
+def _enforce_fk_and_dedup(
+    df: DataFrame,
+    valid_tickers_df: DataFrame,
+    pk_cols: list[str],
+    dedup_reason: str,
+    reasons: dict[str, int],
+) -> DataFrame:
+    """Enforce company ticker foreign key and drop duplicate primary keys with drop counts."""
     before_fk = df.count()
     df = df.join(valid_tickers_df.select("ticker").distinct(), on="ticker", how="inner")
     fk_dropped = before_fk - df.count()
@@ -182,11 +174,35 @@ def clean_stock_prices_df(
         reasons["missing_company_fk"] = fk_dropped
 
     before_dedup = df.count()
-    df = df.dropDuplicates(["ticker", "date"])
+    df = df.dropDuplicates(pk_cols)
     dedup_count = before_dedup - df.count()
     if dedup_count > 0:
-        reasons["duplicate_ticker_date"] = dedup_count
+        reasons[dedup_reason] = dedup_count
+    return df
 
+
+def clean_stock_prices_df(
+    df: DataFrame,
+    valid_tickers_df: DataFrame,
+) -> TableCleaningResult:
+    """Clean stock_prices DataFrame, drop invalid/negative prices, and log drops."""
+    df = _standardize_columns(df)
+    raw_count = df.count()
+    reasons: dict[str, int] = {}
+
+    df = (
+        df.withColumn("ticker", F.upper(F.trim(F.col("ticker"))))
+        .withColumn("date", F.to_date(F.col("date")))
+        .withColumn("open", F.col("open").cast(DecimalType(14, 4)))
+        .withColumn("high", F.col("high").cast(DecimalType(14, 4)))
+        .withColumn("low", F.col("low").cast(DecimalType(14, 4)))
+        .withColumn("close", F.col("close").cast(DecimalType(14, 4)))
+        .withColumn("volume", F.col("volume").cast(LongType()))
+    )
+    df = _filter_invalid_prices(df, reasons)
+    df = _enforce_fk_and_dedup(
+        df, valid_tickers_df, ["ticker", "date"], "duplicate_ticker_date", reasons
+    )
     return TableCleaningResult(
         df=df,
         raw_count=raw_count,
@@ -240,9 +256,15 @@ def run_spark_etl(
     structured_dir: Path,
 ) -> tuple[TableCleaningResult, TableCleaningResult, TableCleaningResult, dict[str, Any]]:
     """Read CSVs, clean them with PySpark, and run quality checks."""
-    companies_raw = spark.read.csv(str(structured_dir / "companies.csv"), header=True, inferSchema=False)
-    financials_raw = spark.read.csv(str(structured_dir / "financials.csv"), header=True, inferSchema=False)
-    prices_raw = spark.read.csv(str(structured_dir / "stock_prices.csv"), header=True, inferSchema=False)
+    companies_raw = spark.read.csv(
+        str(structured_dir / "companies.csv"), header=True, inferSchema=False
+    )
+    financials_raw = spark.read.csv(
+        str(structured_dir / "financials.csv"), header=True, inferSchema=False
+    )
+    prices_raw = spark.read.csv(
+        str(structured_dir / "stock_prices.csv"), header=True, inferSchema=False
+    )
 
     companies_res = clean_companies_df(companies_raw)
     financials_res = clean_financials_df(financials_raw, companies_res.df)

@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import httpx
 
@@ -117,7 +117,7 @@ class SecEdgarClient:
         if self._owns_client:
             self._client.close()
 
-    def __enter__(self) -> SecEdgarClient:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *args: object) -> None:
@@ -228,7 +228,10 @@ class SecEdgarClient:
     def fetch_company_facts(self, cik: str) -> dict[str, Any]:
         """Fetch XBRL companyfacts JSON for a given 10-digit CIK."""
         url = SEC_COMPANY_FACTS_URL.format(cik=cik.zfill(10))
-        return self._get(url).json()
+        payload = self._get(url).json()
+        if not isinstance(payload, dict):
+            raise TypeError(f"Expected JSON object from SEC companyfacts for CIK {cik}")
+        return payload
 
 
 def _is_full_year_entry(entry: dict[str, Any]) -> bool:
@@ -278,6 +281,39 @@ def _select_annual_facts(
     return by_year
 
 
+def _build_annual_record(
+    ticker: str,
+    cik: str,
+    fy: int,
+    facts_map: dict[str, dict[int, tuple[float, str, str]]],
+) -> AnnualFinancialRecord:
+    """Assemble one AnnualFinancialRecord from pre-selected XBRL fact series."""
+    rev_item = facts_map["revenue"].get(fy)
+    ni_item = facts_map["net_income"].get(fy)
+    asset_item = facts_map["assets"].get(fy)
+    liab_item = facts_map["liabilities"].get(fy)
+    eq_item = facts_map["equity"].get(fy)
+    eps_item = facts_map["eps"].get(fy)
+
+    liab_val: float | None = liab_item[0] if liab_item else None
+    if liab_val is None and asset_item is not None and eq_item is not None:
+        liab_val = asset_item[0] - eq_item[0]
+
+    anchor = rev_item or ni_item or asset_item or (0.0, "", "")
+    return AnnualFinancialRecord(
+        ticker=ticker.upper(),
+        cik=cik.zfill(10),
+        fiscal_year=fy,
+        period_end=anchor[1],
+        filed_date=anchor[2],
+        revenue=rev_item[0] if rev_item else None,
+        net_income=ni_item[0] if ni_item else None,
+        total_assets=asset_item[0] if asset_item else None,
+        total_liabilities=liab_val,
+        eps_diluted=eps_item[0] if eps_item else None,
+    )
+
+
 def extract_annual_financials(
     ticker: str,
     cik: str,
@@ -286,65 +322,33 @@ def extract_annual_financials(
 ) -> list[AnnualFinancialRecord]:
     """Parse annual 10-K metrics from SEC XBRL companyfacts JSON."""
     us_gaap = company_facts.get("facts", {}).get("us-gaap", {})
-
-    revenues = _select_annual_facts(us_gaap, REVENUE_TAGS, ["USD"], require_duration=True)
-    net_incomes = _select_annual_facts(
-        us_gaap, ["NetIncomeLoss", "ProfitLoss"], ["USD"], require_duration=True
-    )
-    assets = _select_annual_facts(us_gaap, ["Assets"], ["USD"], require_duration=False)
-    liabilities = _select_annual_facts(
-        us_gaap, ["Liabilities"], ["USD"], require_duration=False
-    )
-    equity = _select_annual_facts(
-        us_gaap,
-        ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
-        ["USD"],
-        require_duration=False,
-    )
-    eps = _select_annual_facts(
-        us_gaap,
-        ["EarningsPerShareDiluted", "EarningsPerShareBasic"],
-        ["USD/shares"],
-        require_duration=True,
-    )
-
-    all_years = sorted(
-        set(revenues) | set(net_incomes) | set(assets),
+    facts_map = {
+        "revenue": _select_annual_facts(us_gaap, REVENUE_TAGS, ["USD"], require_duration=True),
+        "net_income": _select_annual_facts(
+            us_gaap, ["NetIncomeLoss", "ProfitLoss"], ["USD"], require_duration=True
+        ),
+        "assets": _select_annual_facts(us_gaap, ["Assets"], ["USD"], require_duration=False),
+        "liabilities": _select_annual_facts(
+            us_gaap, ["Liabilities"], ["USD"], require_duration=False
+        ),
+        "equity": _select_annual_facts(
+            us_gaap,
+            [
+                "StockholdersEquity",
+                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+            ],
+            ["USD"],
+            require_duration=False,
+        ),
+        "eps": _select_annual_facts(
+            us_gaap,
+            ["EarningsPerShareDiluted", "EarningsPerShareBasic"],
+            ["USD/shares"],
+            require_duration=True,
+        ),
+    }
+    selected_years = sorted(
+        set(facts_map["revenue"]) | set(facts_map["net_income"]) | set(facts_map["assets"]),
         reverse=True,
     )[:years]
-
-    records: list[AnnualFinancialRecord] = []
-    for fy in sorted(all_years):
-        rev_item = revenues.get(fy)
-        ni_item = net_incomes.get(fy)
-        asset_item = assets.get(fy)
-        liab_item = liabilities.get(fy)
-        eq_item = equity.get(fy)
-        eps_item = eps.get(fy)
-
-        liab_val: float | None = liab_item[0] if liab_item else None
-        if liab_val is None and asset_item is not None and eq_item is not None:
-            liab_val = asset_item[0] - eq_item[0]
-
-        period_end = (
-            (rev_item or ni_item or asset_item or ("", "", ""))[1]
-        )
-        filed_date = (
-            (rev_item or ni_item or asset_item or ("", "", ""))[2]
-        )
-
-        records.append(
-            AnnualFinancialRecord(
-                ticker=ticker.upper(),
-                cik=cik.zfill(10),
-                fiscal_year=fy,
-                period_end=period_end,
-                filed_date=filed_date,
-                revenue=rev_item[0] if rev_item else None,
-                net_income=ni_item[0] if ni_item else None,
-                total_assets=asset_item[0] if asset_item else None,
-                total_liabilities=liab_val,
-                eps_diluted=eps_item[0] if eps_item else None,
-            )
-        )
-    return records
+    return [_build_annual_record(ticker, cik, fy, facts_map) for fy in sorted(selected_years)]

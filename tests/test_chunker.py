@@ -25,7 +25,9 @@ def test_chunk_filing_attaches_metadata() -> None:
         missing_or_short=[],
         passed=True,
     )
-    chunks = chunk_filing(parsed, company_name="Microsoft Corporation", chunk_size=500, chunk_overlap=50)
+    chunks = chunk_filing(
+        parsed, company_name="Microsoft Corporation", chunk_size=500, chunk_overlap=50
+    )
     assert len(chunks) >= 3
     first = chunks[0]
     assert first.ticker == "MSFT"

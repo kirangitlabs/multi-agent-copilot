@@ -241,10 +241,7 @@ def _locate_real_item_headings(text: str) -> list[_HeadingMatch]:
     in_toc = [False] * len(raw_matches)
     run_start = 0
     for i in range(1, len(raw_matches) + 1):
-        is_close = (
-            i < len(raw_matches)
-            and (raw_matches[i].start - raw_matches[i - 1].start) < 1200
-        )
+        is_close = i < len(raw_matches) and (raw_matches[i].start - raw_matches[i - 1].start) < 1200
         if not is_close:
             if (i - run_start) >= 4:
                 ranks = [_ITEM_RANK.get(raw_matches[k].code, 99) for k in range(run_start, i)]
@@ -256,10 +253,30 @@ def _locate_real_item_headings(text: str) -> list[_HeadingMatch]:
     return [m for idx, m in enumerate(raw_matches) if not in_toc[idx]]
 
 
+def _extract_named_section_fallback(
+    text: str,
+    start_pattern: str,
+    end_pattern: str,
+    min_chars: int,
+) -> str:
+    """Extract a substantive section by standalone heading when Item markers are cross-referenced."""
+    start_re = re.compile(start_pattern, re.IGNORECASE | re.MULTILINE)
+    end_re = re.compile(end_pattern, re.IGNORECASE | re.MULTILINE)
+    best = ""
+    for m in start_re.finditer(text):
+        end_m = end_re.search(text, m.end())
+        end_pos = end_m.start() if end_m else len(text)
+        candidate = text[m.start() : end_pos].strip()
+        if len(candidate) >= min_chars and len(candidate) > len(best):
+            best = candidate
+    return best
+
+
 def _extract_item7_mda_fallback(text: str, upper_bound: int) -> str:
     """Fallback for bank 10-Ks (e.g. JPM) where Item 7 is a cross-reference to MD&A."""
     mda_re = re.compile(
-        r"^\s*Management[’']s\s+Discussion\s+and\s+Analysis\s*$",
+        r"^\s*Management[’']s\s+Discussion\s+and\s+Analysis"
+        r"(?:\s+of\s+Financial\s+Condition\s+and\s+Results\s+of\s+Operations)?\s*$",
         re.IGNORECASE | re.MULTILINE,
     )
     end_re = re.compile(
@@ -294,9 +311,10 @@ def _split_item7a_from_item7(item7_text: str) -> tuple[str, str]:
     for m in sub_re.finditer(item7_text):
         end_m = stop_re.search(item7_text, m.end())
         end_pos = end_m.start() if end_m else len(item7_text)
-        if end_pos - m.start() >= 500:
-            if best_span is None or (end_pos - m.start()) > (best_span[1] - best_span[0]):
-                best_span = (m.start(), end_pos)
+        if (end_pos - m.start() >= 500) and (
+            best_span is None or (end_pos - m.start()) > (best_span[1] - best_span[0])
+        ):
+            best_span = (m.start(), end_pos)
 
     if best_span is None:
         return item7_text, ""
@@ -316,8 +334,7 @@ def _compute_shingle_duplicate_rate(sections: dict[str, str], shingle_size: int 
             shingle_sets[name] = set()
         else:
             shingle_sets[name] = {
-                tuple(words[i : i + shingle_size])
-                for i in range(len(words) - shingle_size + 1)
+                tuple(words[i : i + shingle_size]) for i in range(len(words) - shingle_size + 1)
             }
 
     names = list(shingle_sets.keys())
@@ -328,9 +345,143 @@ def _compute_shingle_duplicate_rate(sections: dict[str, str], shingle_size: int 
             if not a or not b:
                 continue
             overlap = len(a & b) / min(len(a), len(b))
-            if overlap > max_rate:
-                max_rate = overlap
+            max_rate = max(max_rate, overlap)
     return round(max_rate, 4)
+
+
+def _extract_item_sections(
+    clean_text: str,
+    headings: list[_HeadingMatch],
+    min_section_chars: int,
+) -> dict[str, str]:
+    """Extract target 10-K Item sections in strict ascending document order."""
+    sections: dict[str, str] = {}
+    target_codes = {"Item 1": "1", "Item 1A": "1A", "Item 7": "7", "Item 7A": "7A"}
+    min_pos = 0
+
+    for sec_name, code in target_codes.items():
+        code_rank = _ITEM_RANK[code]
+        for idx, h in enumerate(headings):
+            if h.code != code or h.start < min_pos:
+                continue
+            end_pos = _find_section_end(headings, idx, code_rank, len(clean_text))
+            body = clean_text[h.start : end_pos].strip()
+            if len(body) >= min_section_chars:
+                sections[sec_name] = body
+                min_pos = end_pos
+                break
+            if sec_name not in sections:
+                sections[sec_name] = body
+    return sections
+
+
+def _find_section_end(
+    headings: list[_HeadingMatch],
+    start_idx: int,
+    code_rank: int,
+    text_len: int,
+) -> int:
+    """Find the end offset of a section at the next higher-ranked Item heading."""
+    for next_h in headings[start_idx + 1 :]:
+        next_rank = _ITEM_RANK.get(next_h.code, 99)
+        if code_rank <= 2 and next_h.code == "8":
+            has_later_mid = any(
+                code_rank < _ITEM_RANK.get(nh.code, 99) < 12 for nh in headings[start_idx + 1 :]
+            )
+            if has_later_mid:
+                continue
+        if next_rank > code_rank:
+            return next_h.start
+    return text_len
+
+
+def _apply_section_fallbacks(
+    clean_text: str,
+    sections: dict[str, str],
+    min_section_chars: int,
+) -> None:
+    """Populate cross-referenced Item 1/1A/7/7A sections in place for bank 10-Ks."""
+    if len(sections.get("Item 7", "")) < min_section_chars:
+        mda_body = _extract_item7_mda_fallback(clean_text, upper_bound=len(clean_text))
+        if len(mda_body) > len(sections.get("Item 7", "")):
+            sections["Item 7"] = mda_body
+
+    if (
+        len(sections.get("Item 7A", "")) < min_section_chars
+        and len(sections.get("Item 7", "")) >= min_section_chars
+    ):
+        new_item7, extracted_7a = _split_item7a_from_item7(sections["Item 7"])
+        if len(extracted_7a) >= min_section_chars:
+            sections["Item 7"] = new_item7
+            sections["Item 7A"] = extracted_7a
+
+    if len(sections.get("Item 1", "")) < min_section_chars:
+        biz_fb = _extract_named_section_fallback(
+            clean_text,
+            r"^\s*Business\s*$",
+            r"^\s*(?:Risk\s+Factors|Properties|Legal\s+Proceedings|Management[’']s\s+Discussion)\b",
+            min_chars=min_section_chars,
+        )
+        if biz_fb:
+            sections["Item 1"] = biz_fb
+
+    if len(sections.get("Item 1A", "")) < min_section_chars:
+        risk_fb = _extract_named_section_fallback(
+            clean_text,
+            r"^\s*Risk\s+Factors\s*$",
+            r"^\s*(?:Properties|Legal\s+Proceedings|Unresolved\s+Staff\s+Comments|Management[’']s\s+Discussion)\b",
+            min_chars=min_section_chars,
+        )
+        if risk_fb:
+            sections["Item 1A"] = risk_fb
+
+
+def _validate_sections(
+    ticker_u: str,
+    fiscal_year: int,
+    sections: dict[str, str],
+    min_section_chars: int,
+) -> tuple[dict[str, int], list[str], list[str], dict[str, list[str]], float, list[str], bool]:
+    """Validate section lengths, sentinels, duplicate overlap rate, and waivers."""
+    char_counts = {sec: len(sections.get(sec, "")) for sec in TARGET_SECTIONS}
+    waivers_applied: list[str] = []
+    missing_or_short: list[str] = []
+    for sec in TARGET_SECTIONS:
+        if char_counts[sec] < min_section_chars:
+            waiver_key = (ticker_u, fiscal_year, f"min_length:{sec}")
+            if waiver_key in SECTION_WAIVERS:
+                waivers_applied.append(f"{waiver_key}: {SECTION_WAIVERS[waiver_key]}")
+            else:
+                missing_or_short.append(sec)
+
+    max_length_warnings = [
+        sec for sec in TARGET_SECTIONS if char_counts[sec] > MAX_SECTION_CHARS[sec]
+    ]
+    sentinel_hits = {
+        sec: hits
+        for sec, txt in sections.items()
+        if (hits := [lbl for lbl, pat in SENTINEL_HEADING_PATTERNS.items() if pat.search(txt)])
+    }
+    duplicate_rate = _compute_shingle_duplicate_rate(sections)
+    dup_failed = duplicate_rate > MAX_SHINGLE_OVERLAP_RATE
+    if dup_failed:
+        dup_waiver_key = (ticker_u, fiscal_year, "duplicate_rate")
+        if dup_waiver_key in SECTION_WAIVERS:
+            waivers_applied.append(f"{dup_waiver_key}: {SECTION_WAIVERS[dup_waiver_key]}")
+            dup_failed = False
+
+    passed = (
+        not missing_or_short and not max_length_warnings and not sentinel_hits and not dup_failed
+    )
+    return (
+        char_counts,
+        missing_or_short,
+        max_length_warnings,
+        sentinel_hits,
+        duplicate_rate,
+        waivers_applied,
+        passed,
+    )
 
 
 def parse_10k_sections(
@@ -345,92 +496,18 @@ def parse_10k_sections(
     ticker_u = ticker.upper()
     clean_text = html_to_clean_text(html_bytes)
     headings = _locate_real_item_headings(clean_text)
+    sections = _extract_item_sections(clean_text, headings, min_section_chars)
+    _apply_section_fallbacks(clean_text, sections, min_section_chars)
 
-    # Extract each target section in strict ascending order, ending at next higher-ranked Item
-    sections: dict[str, str] = {}
-    target_codes = {"Item 1": "1", "Item 1A": "1A", "Item 7": "7", "Item 7A": "7A"}
-    min_pos = 0
-
-    for sec_name, code in target_codes.items():
-        code_rank = _ITEM_RANK[code]
-        for idx, h in enumerate(headings):
-            if h.code != code or h.start < min_pos:
-                continue
-            end_pos = len(clean_text)
-            for next_h in headings[idx + 1 :]:
-                next_rank = _ITEM_RANK.get(next_h.code, 99)
-                # For Item 1/1A, skip stray inline Item 8 cross-references if Item 1B..7A follow
-                if code_rank <= 2 and next_h.code == "8":
-                    has_later_mid = any(
-                        code_rank < _ITEM_RANK.get(nh.code, 99) < 12
-                        for nh in headings[idx + 1 :]
-                    )
-                    if has_later_mid:
-                        continue
-                if next_rank > code_rank:
-                    end_pos = next_h.start
-                    break
-            body = clean_text[h.start : end_pos].strip()
-            if len(body) >= min_section_chars:
-                sections[sec_name] = body
-                min_pos = end_pos
-                break
-            if sec_name not in sections:
-                sections[sec_name] = body
-
-    # Bank fallback for Item 7 (e.g. JPM Cross-Reference Index)
-    if len(sections.get("Item 7", "")) < min_section_chars:
-        mda_body = _extract_item7_mda_fallback(clean_text, upper_bound=len(clean_text))
-        if len(mda_body) > len(sections.get("Item 7", "")):
-            sections["Item 7"] = mda_body
-
-    # Incorporated-by-reference Item 7A: extract from Item 7 without duplication
-    if len(sections.get("Item 7A", "")) < min_section_chars and len(sections.get("Item 7", "")) >= min_section_chars:
-        new_item7, extracted_7a = _split_item7a_from_item7(sections["Item 7"])
-        if len(extracted_7a) >= min_section_chars:
-            sections["Item 7"] = new_item7
-            sections["Item 7A"] = extracted_7a
-
-    char_counts = {sec: len(sections.get(sec, "")) for sec in TARGET_SECTIONS}
-    waivers_applied: list[str] = []
-
-    missing_or_short: list[str] = []
-    for sec in TARGET_SECTIONS:
-        if char_counts[sec] < min_section_chars:
-            waiver_key = (ticker_u, fiscal_year, f"min_length:{sec}")
-            if waiver_key in SECTION_WAIVERS:
-                waivers_applied.append(f"{waiver_key}: {SECTION_WAIVERS[waiver_key]}")
-            else:
-                missing_or_short.append(sec)
-
-    max_length_warnings = [
-        sec for sec in TARGET_SECTIONS if char_counts[sec] > MAX_SECTION_CHARS[sec]
-    ]
-
-    sentinel_hits: dict[str, list[str]] = {}
-    for sec, txt in sections.items():
-        hits = [
-            label
-            for label, pat in SENTINEL_HEADING_PATTERNS.items()
-            if pat.search(txt)
-        ]
-        if hits:
-            sentinel_hits[sec] = hits
-
-    duplicate_rate = _compute_shingle_duplicate_rate(sections)
-    dup_failed = duplicate_rate > MAX_SHINGLE_OVERLAP_RATE
-    if dup_failed:
-        dup_waiver_key = (ticker_u, fiscal_year, "duplicate_rate")
-        if dup_waiver_key in SECTION_WAIVERS:
-            waivers_applied.append(f"{dup_waiver_key}: {SECTION_WAIVERS[dup_waiver_key]}")
-            dup_failed = False
-
-    passed = (
-        len(missing_or_short) == 0
-        and len(max_length_warnings) == 0
-        and len(sentinel_hits) == 0
-        and not dup_failed
-    )
+    (
+        char_counts,
+        missing_or_short,
+        max_length_warnings,
+        sentinel_hits,
+        duplicate_rate,
+        waivers_applied,
+        passed,
+    ) = _validate_sections(ticker_u, fiscal_year, sections, min_section_chars)
 
     return FilingParseResult(
         ticker=ticker_u,

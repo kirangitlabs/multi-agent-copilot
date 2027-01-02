@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pandas as pd
 
@@ -28,14 +27,19 @@ def build_data_card(
     counts = manifest["counts"]  # type: ignore[index]
     filings = manifest["filings"]  # type: ignore[index]
 
-    fy_summary_lines = ["| Ticker | Name | Sector | Fiscal Years (XBRL) | Period Ends | 10-K HTML Files |", "|---|---|---|---|---|---|"]
+    fy_summary_lines = [
+        "| Ticker | Name | Sector | Fiscal Years (XBRL) | Period Ends | 10-K HTML Files |",
+        "|---|---|---|---|---|---|",
+    ]
     for _, row in companies.iterrows():
         ticker = str(row["ticker"])
         comp_fin = financials[financials["ticker"] == ticker].sort_values("fiscal_year")
         fys = ", ".join(str(int(y)) for y in comp_fin["fiscal_year"].tolist())
         ends = ", ".join(str(d) for d in comp_fin["period_end"].tolist())
         html_count = sum(
-            1 for f in filings if f["ticker"] == ticker and f.get("local_path")  # type: ignore[attr-defined]
+            1
+            for f in filings
+            if f["ticker"] == ticker and f.get("local_path")  # type: ignore[attr-defined]
         )
         fy_summary_lines.append(
             f"| {ticker} | {row['name']} | {row['sector']} | {fys or 'N/A'} | {ends or 'N/A'} | {html_count} |"

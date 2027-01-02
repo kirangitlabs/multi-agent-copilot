@@ -159,6 +159,45 @@ class HybridVectorStore:
         info = self.client.get_collection(self.collection_name)
         return int(info.points_count or 0)
 
+    @staticmethod
+    def _build_search_filter(
+        ticker: str | None = None,
+        fiscal_year: int | None = None,
+        section: str | None = None,
+    ) -> models.Filter | None:
+        """Build a Qdrant metadata filter from optional ticker, year, and section."""
+        must: list[models.Condition] = []
+        if ticker is not None:
+            must.append(
+                models.FieldCondition(key="ticker", match=models.MatchValue(value=ticker.upper()))
+            )
+        if fiscal_year is not None:
+            must.append(
+                models.FieldCondition(
+                    key="fiscal_year", match=models.MatchValue(value=int(fiscal_year))
+                )
+            )
+        if section is not None:
+            must.append(
+                models.FieldCondition(key="section", match=models.MatchValue(value=section))
+            )
+        return models.Filter(must=must) if must else None
+
+    @staticmethod
+    def _to_search_result(point: models.ScoredPoint) -> SearchResult:
+        """Convert a Qdrant ScoredPoint into a typed SearchResult."""
+        payload: dict[str, Any] = point.payload or {}
+        return SearchResult(
+            chunk_id=str(payload.get("chunk_id", point.id)),
+            score=float(point.score),
+            text=str(payload.get("text", "")),
+            ticker=str(payload.get("ticker", "")),
+            company=str(payload.get("company", "")),
+            fiscal_year=int(payload.get("fiscal_year", 0)),
+            section=str(payload.get("section", "")),
+            source_file=str(payload.get("source_file", "")),
+        )
+
     def hybrid_search(
         self,
         query: str,
@@ -168,72 +207,33 @@ class HybridVectorStore:
         limit: int = 5,
     ) -> list[SearchResult]:
         """Run dense + sparse BM25 hybrid search with RRF fusion and metadata filters."""
-        must_conditions: list[models.Condition] = []
-        if ticker is not None:
-            must_conditions.append(
-                models.FieldCondition(
-                    key="ticker",
-                    match=models.MatchValue(value=ticker.upper()),
-                )
+        if not self.client.collection_exists(self.collection_name):
+            raise RuntimeError(
+                f"Qdrant collection '{self.collection_name}' does not exist. "
+                "Run `python scripts/run_ingest.py` first."
             )
-        if fiscal_year is not None:
-            must_conditions.append(
-                models.FieldCondition(
-                    key="fiscal_year",
-                    match=models.MatchValue(value=int(fiscal_year)),
-                )
-            )
-        if section is not None:
-            must_conditions.append(
-                models.FieldCondition(
-                    key="section",
-                    match=models.MatchValue(value=section),
-                )
-            )
-        query_filter = models.Filter(must=must_conditions) if must_conditions else None
-
-        dense_vec = next(self.dense_model.embed([query])).tolist()
-        sparse_raw = next(self.sparse_model.embed([query]))
+        query_filter = self._build_search_filter(
+            ticker=ticker, fiscal_year=fiscal_year, section=section
+        )
+        dense_vec = next(iter(self.dense_model.embed([query]))).tolist()
+        sparse_raw = next(iter(self.sparse_model.embed([query])))
         sparse_vec = models.SparseVector(
             indices=sparse_raw.indices.tolist(),
             values=sparse_raw.values.tolist(),
         )
-
         prefetch_limit = max(limit * 4, 20)
         response = self.client.query_points(
             collection_name=self.collection_name,
             prefetch=[
                 models.Prefetch(
-                    query=dense_vec,
-                    using="dense",
-                    limit=prefetch_limit,
-                    filter=query_filter,
+                    query=dense_vec, using="dense", limit=prefetch_limit, filter=query_filter
                 ),
                 models.Prefetch(
-                    query=sparse_vec,
-                    using="sparse",
-                    limit=prefetch_limit,
-                    filter=query_filter,
+                    query=sparse_vec, using="sparse", limit=prefetch_limit, filter=query_filter
                 ),
             ],
             query=models.FusionQuery(fusion=models.Fusion.RRF),
             limit=limit,
             with_payload=True,
         )
-
-        results: list[SearchResult] = []
-        for pt in response.points:
-            payload: dict[str, Any] = pt.payload or {}
-            results.append(
-                SearchResult(
-                    chunk_id=str(payload.get("chunk_id", pt.id)),
-                    score=float(pt.score),
-                    text=str(payload.get("text", "")),
-                    ticker=str(payload.get("ticker", "")),
-                    company=str(payload.get("company", "")),
-                    fiscal_year=int(payload.get("fiscal_year", 0)),
-                    section=str(payload.get("section", "")),
-                    source_file=str(payload.get("source_file", "")),
-                )
-            )
-        return results
+        return [self._to_search_result(pt) for pt in response.points]
